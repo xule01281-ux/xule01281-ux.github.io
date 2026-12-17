@@ -26,7 +26,7 @@
         <p class="intro">我用 Java 和 Python 开发售后系统，关注检索质量与任务可靠性。<br class="wide">在校期间，我研究加密图像中的可逆信息隐藏。</p>
         <div class="actions">
           <a class="btn primary" href="#projects">查看项目 <span aria-hidden="true">↓</span></a>
-          <a class="btn" href="resume.pdf" download="徐乐_个人简历.pdf"><span class="download" aria-hidden="true"></span>下载简历</a>
+          <a class="btn" href="resume.pdf?v=1ec2721f9c" download="徐乐_个人简历.pdf"><span class="download" aria-hidden="true"></span>下载简历</a>
         </div>
       </div>
     </div>
@@ -39,7 +39,7 @@
         <article class="card">
           <div class="meta"><span class="badge"><span class="robot" aria-hidden="true"></span></span><span class="dates">2026.08 – 2026.11</span></div>
           <h3>智扫通 · 扫地机器人智能售后 Agent</h3>
-          <p>面向扫地机器人用户，结合手册检索与多轮对话排查故障，支持生成使用报告。用户换机后，系统会更新记忆中的设备型号。</p>
+          <p>面向扫地机器人用户，结合手册检索与多轮对话排查故障，支持生成使用报告。200 道合成题端到端回归通过 187 道（93.5%）。</p>
           <ul class="tags"><li>LangGraph</li><li>FastAPI</li><li>BGE-M3</li><li>Chroma</li><li>Celery</li></ul>
           <details>
             <summary>技术细节</summary>
@@ -47,11 +47,11 @@
               <dt>混合检索与精排</dt>
               <dd>用 RRF 融合 BM25 与本地 BGE-M3 的结果。针对交叉编码器把正确文档从第 1 排到第 11 的情况，为两路均排前三的候选最多保留一个位置。140 道可回答合成题的 Recall@5 从 99.29% 提升到 100%。</dd>
               <dt>记忆与隔离</dt>
-              <dd>LangGraph 结合滑动窗口和长期记忆，跟踪用户已尝试的步骤。按用户隔离私有文档和记忆，处理设备换新与偏好冲突。</dd>
+              <dd>LangGraph 结合滑动窗口和长期记忆，跟踪已尝试的排障步骤。用户换机后更新设备型号，按用户隔离私有文档和记忆。在 6 组回放中，单用滑动窗口命中 2 组，加入长期记忆后命中 6 组。</dd>
               <dt>任务恢复</dt>
               <dd>通过 Celery 与 RabbitMQ 异步执行文档入库和报告生成。幂等键避免重复创建，Redis 缓存进度，Worker 重启后从 MySQL 检查点恢复。</dd>
               <dt>模型容错与评测</dt>
-              <dd>DeepSeek Flash 负责问答，Qwen Plus 独立审核高风险回答。通过注入连接超时验证 Qwen Flash 接管。200 道合成题通过 187 道，题集参与过调优。</dd>
+              <dd>DeepSeek Flash 负责问答，Qwen Plus 独立审核高风险回答。通过注入连接超时验证 Qwen Flash 接管。回归题集参与过调优，检索指标与端到端通过率分别统计。</dd>
             </dl>
             <a href="https://github.com/xule01281-ux/zhisaotong-agent/blob/main/tests/容错与质量验收.md" target="_blank" rel="noopener noreferrer">查看评测记录 ↗</a>
           </details>
@@ -60,17 +60,19 @@
         <article class="card java">
           <div class="meta"><span class="badge"><span class="task" aria-hidden="true"></span></span><span class="dates">2026.04 – 2026.06</span></div>
           <h3>多租户 AI 售后维修工单系统</h3>
-          <p>为小型家电维修团队串联客户报修、派单、维修与关闭流程。维修师傅可在工单处理中查询所属租户的产品知识库。</p>
+          <p>用 Spring Boot 和 FastAPI 串联报修、派单、维修和知识库问答。不同租户独立管理工单、知识条目与 AI 调用额度。</p>
           <ul class="tags"><li>Spring Boot</li><li>MyBatis-Plus</li><li>MySQL</li><li>Redis</li><li>Qdrant</li></ul>
           <details>
             <summary>技术细节</summary>
             <dl>
               <dt>租户隔离与角色权限</dt>
-              <dd>通过 JWT 认证并校验用户和租户状态，按管理员、调度员、维修师傅分配接口权限。查询客户、工单和知识条目时均限定租户范围。</dd>
+              <dd>JWT 认证后，用 ThreadLocal 保存当前用户及租户信息，在 finally 中清理上下文。通过 RBAC 区分管理员、调度员和维修师傅的操作权限，用 tenant_id 限定业务查询与向量检索范围。</dd>
               <dt>工单流转与一致性</dt>
-              <dd>用状态转换规则校验派单、改派和关闭操作。通过 Spring 事务同步更新工单和状态日志，Redis 按租户和日期自增生成流水号。</dd>
+              <dd>用枚举状态机校验派单、改派、维修、完成与关闭操作。通过 Spring 事务同步更新工单和状态日志，使用 Redis INCR 按租户和日期生成流水号。</dd>
+              <dt>滑动窗口限流与配额管理</dt>
+              <dd>使用 Redis ZSet 和事务统计窗口内的请求数，按 IP 和租户分别限制公开报修、工单查询的请求频率。按租户校验每月工单量和每日 AI 调用额度。</dd>
               <dt>知识库检索</dt>
-              <dd>解析 TXT 和 Markdown 文档，将知识条目同步到 Qdrant。向量检索时按租户、知识启用状态与产品类型筛选上下文。</dd>
+              <dd>解析 TXT 和 Markdown 文档，将知识条目同步到 Qdrant。优先匹配产品和故障类型。未命中时，保留租户与知识启用状态限制，放宽产品和故障类型条件后再次检索。</dd>
               <dt>跨服务调用与降级</dt>
               <dd>Java 通过 HTTP 调用 FastAPI 并记录问题、回答和 traceId。当 Python 服务不可用时，回退到 SQL 关键词检索与 FAQ 摘要回答，资料不足时引导用户提交报修。</dd>
             </dl>
@@ -118,7 +120,7 @@
   <footer id="contact">
     <div class="wrap">
       <div><h2>联系我</h2><a href="mailto:2110274598@qq.com">2110274598@qq.com ↗</a></div>
-      <div class="actions"><a class="btn" href="resume.pdf" target="_blank" rel="noopener">在线简历 ↗</a><a class="btn primary" href="https://github.com/xule01281-ux" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
+      <div class="actions"><a class="btn" href="resume.pdf?v=1ec2721f9c" target="_blank" rel="noopener">在线简历 ↗</a><a class="btn primary" href="https://github.com/xule01281-ux" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
     </div>
     <div class="wrap base"><span>© 徐乐</span><a href="#home">回到顶部 ↑</a></div>
   </footer>
