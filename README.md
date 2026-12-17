@@ -1,21 +1,19 @@
 # 徐乐的个人主页
 
-无构建依赖的静态个人网站，支持电脑和手机浏览。
+Java 后端、AI 应用和加密图像可逆信息隐藏方向的项目与研究经历。
 
-## 发布到 GitHub Pages
-
-1. 登录 xule01281-ux，创建公开仓库 `xule01281-ux.github.io`。
-2. 在仓库首页选择 Add file → Upload files，上传本目录中的 `index.html` 和 `resume.pdf`，提交更改。直接上传文件，不要把 personal-site 文件夹作为外层目录上传。
-3. 打开 Settings → Pages，在 Build and deployment 中选择 Deploy from a branch。
-4. 选择 main 分支及 / (root)，保存。
-5. 等待部署完成，访问 https://xule01281-ux.github.io/ 。部署状态可在 Actions 或 Pages 页面查看。
-
-RDHEI-DGSC 继续作为科研代码仓库，个人网站链接到该仓库。
-
-## 更新
-
-修改 index.html 中的文字后提交即可更新。替换 resume.pdf 时保持同名。公开下载的简历已去掉电话号码，邮箱保留。论文状态请随实际进展更新。
+[在线访问](https://xule01281-ux.github.io/) · [智扫通源码](https://github.com/xule01281-ux/zhisaotong-agent) · [RDHEI-DGSC](https://github.com/xule01281-ux/RDHEI-DGSC)
 
 ## 本地预览
 
-双击 index.html 即可用浏览器打开。网站不使用外部字体、前端依赖或第三方追踪脚本。
+将全部文件解压到同一目录，双击 index.html。网站采用原生 HTML 和 CSS，适配桌面及移动浏览器。
+
+## 更新 GitHub Pages
+
+打开 [网站仓库](https://github.com/xule01281-ux/xule01281-ux.github.io)，选择 Add file → Upload files。把解压后的五个文件一起拖入仓库根目录，提交到原有 Pages 发布分支。在 Actions 查看部署状态。部署后刷新主页并检查项目链接和简历下载。
+
+- index.html 包含页面内容、联系邮箱和项目链接。
+- style.css 设置网页布局和配色。
+- landscape.webp 为首页山水插图。
+- resume.pdf 是公开简历，保留邮箱，已移除手机号。更新时请沿用文件名并检查公开信息。
+- README.md 为仓库说明。
